@@ -73,7 +73,7 @@ export default function Hero() {
             desktop panel (1.885) so it fills with no crop; object-cover keeps it
             gapless on every other size. */}
         <FallbackImage
-          src="/hero.jpg?v=9"
+          src="/hero.webp?v=9"
           alt="Мотоцикли — Мисирли Промет"
           className="absolute inset-0 h-full w-full object-cover object-center"
         />
@@ -106,7 +106,7 @@ export default function Hero() {
           >
             <div
               ref={barRef}
-              className="relative flex flex-col gap-1.5 rounded-2xl border border-white/15 bg-white/10 p-1.5 shadow-[0_24px_60px_rgba(0,0,0,0.5)] backdrop-blur-xl sm:flex-row sm:items-stretch sm:rounded-full"
+              className="relative z-20 flex flex-col gap-1.5 rounded-2xl border border-white/15 bg-white/10 p-1.5 shadow-[0_24px_60px_rgba(0,0,0,0.5)] backdrop-blur-xl sm:flex-row sm:items-stretch sm:rounded-full"
             >
               {FILTERS.map((f) => {
                 const isOpen = openKey === f.key;
@@ -148,7 +148,7 @@ export default function Hero() {
                     {isOpen && (
                       <div
                         style={{ maxHeight: menuMax }}
-                        className="no-scrollbar absolute left-0 top-[calc(100%+0.5rem)] z-30 w-full min-w-[12rem] overflow-y-auto overscroll-contain rounded-2xl border border-white/10 bg-[#1b212b]/95 shadow-[0_24px_60px_rgba(0,0,0,0.6)] backdrop-blur-xl"
+                        className="no-scrollbar absolute left-0 top-[calc(100%+0.5rem)] z-50 w-full min-w-[12rem] overflow-y-auto overscroll-contain rounded-2xl border border-white/10 bg-[#161b24] shadow-[0_24px_60px_rgba(0,0,0,0.75)]"
                       >
                         {needsBrand ? (
                           <p className="px-5 py-4 text-left font-body text-sm leading-snug text-white/70">
@@ -195,7 +195,11 @@ export default function Hero() {
           </motion.form>
 
           {/* Bottom row — description (left) + location card (right) */}
-          <div className="mt-auto flex w-full flex-col gap-4 pb-6 sm:flex-row sm:items-end sm:justify-between sm:pb-7">
+          <div
+            className={`relative z-0 mt-auto flex w-full flex-col gap-4 pb-6 transition-opacity duration-200 sm:flex-row sm:items-end sm:justify-between sm:pb-7 ${
+              openKey ? "max-sm:pointer-events-none max-sm:opacity-0" : ""
+            }`}
+          >
             <motion.p
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}

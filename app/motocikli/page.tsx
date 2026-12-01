@@ -14,7 +14,7 @@ export default function MotocikliPage() {
     <>
       <PageHero
         full
-        image="/Photos/store-outside.png"
+        image="/Photos/store-outside.webp"
         kicker="Понуда"
         title="Нашата понуда"
         subtitle="Избери модел, а потоа неговата верзија на мотор. Сите цени се ориентациони — јави се за актуелна понуда."

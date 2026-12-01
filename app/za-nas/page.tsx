@@ -49,7 +49,7 @@ export default function ZaNasPage() {
                 </span>
               </div>
               <FallbackImage
-                src="/Photos/store-outside.png"
+                src="/Photos/store-outside.webp"
                 alt="Мисирли Промет — салон во Битола"
                 className="absolute inset-0 h-full w-full object-cover object-[center_38%]"
               />
@@ -99,7 +99,7 @@ export default function ZaNasPage() {
                 Слика наскоро
               </div>
               <FallbackImage
-                src="/salon/3.jpg"
+                src="/salon/3.webp"
                 alt="Мисирли Промет — салон"
                 className="absolute inset-0 h-full w-full object-cover"
               />

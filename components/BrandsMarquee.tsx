@@ -6,11 +6,11 @@
 // uniform muted-white silhouette — consistent on the dark surface regardless of
 // each logo's native colour, and lighting up on hover.
 const BRANDS: { name: string; src: string; h: string }[] = [
-  { name: "Hamachi", src: "/brands/hamachi.png", h: "h-11" },
-  { name: "SYM", src: "/brands/sym.png", h: "h-7" },
-  { name: "Zontes", src: "/brands/zontes.png", h: "h-5" },
-  { name: "QJMOTOR", src: "/brands/qjmotor.png", h: "h-9" },
-  { name: "SFA", src: "/brands/sfa.png", h: "h-11" },
+  { name: "Hamachi", src: "/brands/hamachi.webp", h: "h-11" },
+  { name: "SYM", src: "/brands/sym.webp", h: "h-7" },
+  { name: "Zontes", src: "/brands/zontes.webp", h: "h-5" },
+  { name: "QJMOTOR", src: "/brands/qjmotor.webp", h: "h-9" },
+  { name: "SFA", src: "/brands/sfa.webp", h: "h-11" },
 ];
 
 export default function BrandsMarquee() {

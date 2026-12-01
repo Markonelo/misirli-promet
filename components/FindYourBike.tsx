@@ -34,7 +34,7 @@ export default function FindYourBike() {
             {/* Bike — desktop only (removed on mobile/tablet where it overlapped the copy) */}
             <div className="relative hidden h-72 items-center justify-center lg:flex">
               <FallbackImage
-                src="/cta-bike.png"
+                src="/cta-bike.webp"
                 alt="Мотоцикл"
                 className="relative z-10 max-h-full w-auto max-w-full scale-[1.232] object-contain drop-shadow-[0_24px_36px_rgba(0,0,0,0.5)]"
               />

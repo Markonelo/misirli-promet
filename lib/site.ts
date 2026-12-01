@@ -15,7 +15,7 @@ export const SITE = {
     "https://www.google.com/maps/place/Misirli+Promet/@41.0311119,21.3415942,17z/data=!4m6!3m5!1s0x135725883cbbf745:0x5f9a11e1ec064aef!8m2!3d41.0311119!4d21.3415942!16s%2Fg%2F11fpscss02",
   mapsEmbed:
     "https://maps.google.com/maps?q=41.0311119,21.3415942+(%D0%9C%D0%B8%D1%81%D0%B8%D1%80%D0%BB%D0%B8+%D0%9F%D1%80%D0%BE%D0%BC%D0%B5%D1%82)&z=16&output=embed",
-  url: "https://misirlipromet.mk",
+  url: "https://www.misirlipromet.com",
   facebook: "https://www.facebook.com/misirlipromet/?locale=mk_MK",
   instagram: "https://www.instagram.com/misirli_promet/",
 };

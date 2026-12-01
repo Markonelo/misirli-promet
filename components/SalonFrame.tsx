@@ -3,10 +3,10 @@ import { useEffect, useState } from "react";
 import { Bike, X, Expand } from "lucide-react";
 
 // Clickable salon photo frame that sits on top of the map. Until the client
-// supplies /public/salon.jpg it shows a labelled placeholder so the position is
+// supplies /public/salon.webp it shows a labelled placeholder so the position is
 // visible; once the file exists the photo appears and clicking opens a lightbox.
 export default function SalonFrame({
-  src = "/Photos/Outside.jpg",
+  src = "/Photos/Outside.webp",
   alt = "Салон · Мисирли Промет",
 }: {
   src?: string;

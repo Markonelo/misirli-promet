@@ -46,9 +46,9 @@ export default function WhatWeOffer() {
             <div className="absolute inset-0 overflow-hidden">
               <div className="flex h-full w-max [transform:translateZ(0)] [backface-visibility:hidden] [will-change:transform]" style={{ animation: "marquee 34s linear infinite" }}>
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/offer-1.png" alt="Нови мотоцикли — салон" className="h-full w-auto select-none object-cover" draggable={false} />
+                <img src="/offer-1.webp" alt="Нови мотоцикли — салон" className="h-full w-auto select-none object-cover" draggable={false} />
                 {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src="/offer-1.png" alt="" aria-hidden className="h-full w-auto select-none object-cover" draggable={false} />
+                <img src="/offer-1.webp" alt="" aria-hidden className="h-full w-auto select-none object-cover" draggable={false} />
               </div>
             </div>
             <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/70 via-black/15 to-black/30" />

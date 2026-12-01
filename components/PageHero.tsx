@@ -1,4 +1,3 @@
-import { Bike } from "lucide-react";
 import FallbackImage from "./FallbackImage";
 
 export default function PageHero({
@@ -6,7 +5,7 @@ export default function PageHero({
   title,
   subtitle,
   full = false,
-  image = "/Photos/Outside.jpg",
+  image = "/Photos/Outside.webp",
 }: {
   kicker?: string;
   title: string;
@@ -29,11 +28,6 @@ export default function PageHero({
             alt={title}
             className="absolute inset-0 h-full w-full object-cover object-center"
           />
-
-          {/* Placeholder hint — only visible while the photo is missing */}
-          <div className="pointer-events-none absolute left-1/2 top-[58%] flex -translate-x-1/2 flex-col items-center gap-2 text-white/15">
-            <Bike size={58} strokeWidth={1.1} />
-          </div>
 
           {/* Legibility vignette */}
           <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/55 via-black/10 to-black/60" />
