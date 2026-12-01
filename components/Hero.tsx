@@ -73,7 +73,7 @@ export default function Hero() {
             desktop panel (1.885) so it fills with no crop; object-cover keeps it
             gapless on every other size. */}
         <FallbackImage
-          src="/hero.webp?v=9"
+          src="/hero.webp?v=10"
           alt="Мотоцикли — Мисирли Промет"
           className="absolute inset-0 h-full w-full object-cover object-center"
         />
