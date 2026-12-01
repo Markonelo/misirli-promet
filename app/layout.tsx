@@ -61,6 +61,7 @@ export const metadata: Metadata = {
   twitter: { card: "summary_large_image", title: "Мисирли Промет | Мотоцикли и скутери" },
   robots: { index: true, follow: true },
   alternates: { canonical: SITE.url },
+  verification: { google: "QptjxvJiS-tbQ5UcPYtmF0T_yDpDeRByCH4bE8zaGm4" },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
