@@ -1,7 +1,7 @@
 "use client";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
-import { Eye, EyeOff, Lock, Loader2 } from "lucide-react";
+import { Eye, EyeOff, LockKeyhole, Loader2 } from "lucide-react";
 
 export default function LoginForm({ configured }: { configured: boolean }) {
   const router = useRouter();
@@ -44,14 +44,10 @@ export default function LoginForm({ configured }: { configured: boolean }) {
       onSubmit={submit}
       className="w-full max-w-sm rounded-[1.5rem] border border-line bg-surface p-7 shadow-[0_20px_50px_rgba(0,0,0,0.5)]"
     >
-      <div className="mb-5 flex items-center gap-3">
-        <span className="flex h-11 w-11 items-center justify-center rounded-full bg-red/15 text-red">
-          <Lock size={20} />
-        </span>
-        <div>
-          <h1 className="font-heading text-xl font-bold text-ink">Контрола</h1>
-          <p className="font-body text-xs text-mute">Најава за уредување</p>
-        </div>
+      <div className="mb-6 flex flex-col items-center text-center">
+        <LockKeyhole size={40} strokeWidth={1.5} className="mb-2.5 text-red" />
+        <h1 className="font-heading text-2xl font-bold text-ink">Контрола</h1>
+        <p className="font-body text-xs text-mute">Најава за уредување</p>
       </div>
 
       {!configured && (
