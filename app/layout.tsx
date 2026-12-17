@@ -6,6 +6,7 @@ import { localBusinessSchema } from "@/lib/seo";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import FloatingActions from "@/components/FloatingActions";
+import AdminFab from "@/components/admin/AdminFab";
 import { FavoritesProvider } from "@/components/FavoritesContext";
 import SmoothScroll from "@/components/SmoothScroll";
 import ScrollProgress from "@/components/ScrollProgress";
@@ -81,6 +82,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             <main className="flex-1">{children}</main>
             <Footer />
             <FloatingActions />
+            <AdminFab />
           </SmoothScroll>
         </FavoritesProvider>
       </body>
