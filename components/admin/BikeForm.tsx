@@ -145,14 +145,14 @@ export default function BikeForm({
 
   return (
     <div
-      className="fixed inset-0 z-[120] flex items-start justify-center overflow-y-auto bg-black/70 p-4 backdrop-blur-sm"
+      className="fixed inset-0 z-[120] flex items-center justify-center bg-black/70 p-4 backdrop-blur-sm"
       onClick={onClose}
     >
       <div
-        className="my-8 w-full max-w-2xl rounded-[1.5rem] border border-line bg-surface shadow-[0_30px_80px_rgba(0,0,0,0.6)]"
+        className="flex max-h-[92vh] w-full max-w-2xl flex-col overflow-hidden rounded-[1.5rem] border border-line bg-surface shadow-[0_30px_80px_rgba(0,0,0,0.6)]"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="flex items-center justify-between border-b border-line px-6 py-4">
+        <div className="flex shrink-0 items-center justify-between border-b border-line px-6 py-4">
           <h2 className="font-heading text-lg font-bold text-ink">
             {initial ? "Уреди возило" : "Додади ново возило"}
           </h2>
@@ -161,7 +161,10 @@ export default function BikeForm({
           </button>
         </div>
 
-        <div className="space-y-5 px-6 py-5">
+        <div
+          data-lenis-prevent
+          className="flex-1 space-y-5 overflow-y-auto overscroll-contain px-6 py-5"
+        >
           {/* Name */}
           <div>
             <label className={labelCls}>Име (започни со брендот)</label>
@@ -355,7 +358,7 @@ export default function BikeForm({
           {error && <p className="font-body text-sm text-red-light">{error}</p>}
         </div>
 
-        <div className="flex items-center justify-end gap-3 border-t border-line px-6 py-4">
+        <div className="flex shrink-0 items-center justify-end gap-3 border-t border-line px-6 py-4">
           <button onClick={onClose} className="btn-ghost">
             Откажи
           </button>
