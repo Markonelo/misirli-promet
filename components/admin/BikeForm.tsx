@@ -65,10 +65,12 @@ export default function BikeForm({
   initial,
   onClose,
   onSaved,
+  onSaving,
 }: {
   initial?: AdminBike;
   onClose: () => void;
   onSaved: (bike: AdminBike) => void;
+  onSaving?: () => void;
 }) {
   const [name, setName] = useState(initial?.name ?? "");
   const [category, setCategory] = useState<MotoCategory>(initial?.category ?? "naked");
@@ -139,6 +141,7 @@ export default function BikeForm({
     }
     setBusy(true);
     setError("");
+    onSaving?.();
     const payload = {
       name: name.trim(),
       category,

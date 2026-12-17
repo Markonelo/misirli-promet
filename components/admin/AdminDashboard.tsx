@@ -1,5 +1,5 @@
 "use client";
-import { useState } from "react";
+import { useState, useRef, useMemo, useEffect } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import {
@@ -17,6 +17,19 @@ import { CATEGORY_LABELS } from "@/data/motorcycles";
 import type { AdminBike } from "@/lib/admin-types";
 import BikeForm from "./BikeForm";
 
+type ToastKind = "loading" | "success" | "error";
+type Toast = { kind: ToastKind; text: string };
+
+/** "изменето пред 5 сек" → "… 1 мин 10 сек" → "изменето неодамна" after 2 min. */
+function changedLabel(ts: number, now: number): string {
+  const s = Math.max(0, Math.floor((now - ts) / 1000));
+  if (s >= 120) return "изменето неодамна";
+  if (s < 60) return `изменето пред ${s} сек`;
+  const m = Math.floor(s / 60);
+  const rem = s % 60;
+  return `изменето пред ${m} мин ${rem} сек`;
+}
+
 export default function AdminDashboard({
   initialBikes,
   loadError,
@@ -29,38 +42,71 @@ export default function AdminDashboard({
   const [editing, setEditing] = useState<AdminBike | "new" | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<AdminBike | null>(null);
   const [deleting, setDeleting] = useState(false);
-  const [notice, setNotice] = useState("");
 
-  function flash(msg: string) {
-    setNotice(msg);
-    setTimeout(() => setNotice(""), 2500);
+  // Recently-changed tracking: id -> timestamp. Drives the "move to top" order
+  // and the live "изменето пред X" labels.
+  const [changedAt, setChangedAt] = useState<Record<string, number>>({});
+  const [now, setNow] = useState(() => Date.now());
+
+  const [toast, setToast] = useState<Toast | null>(null);
+  const toastTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  // Tick every second while there are recent changes, so the labels count up.
+  useEffect(() => {
+    if (!Object.keys(changedAt).length) return;
+    const t = setInterval(() => setNow(Date.now()), 1000);
+    return () => clearInterval(t);
+  }, [changedAt]);
+
+  function showToast(kind: ToastKind, text: string, autoMs?: number) {
+    if (toastTimer.current) clearTimeout(toastTimer.current);
+    setToast({ kind, text });
+    if (autoMs) toastTimer.current = setTimeout(() => setToast(null), autoMs);
   }
+
+  // Changed bikes float to the top (newest change first); the rest keep order.
+  const ordered = useMemo(() => {
+    const changed = bikes
+      .filter((b) => changedAt[b.id] != null)
+      .sort((a, b) => (changedAt[b.id] ?? 0) - (changedAt[a.id] ?? 0));
+    const rest = bikes.filter((b) => changedAt[b.id] == null);
+    return [...changed, ...rest];
+  }, [bikes, changedAt]);
 
   function onSaved(bike: AdminBike) {
     setBikes((list) => {
       const exists = list.some((b) => b.id === bike.id);
       return exists ? list.map((b) => (b.id === bike.id ? bike : b)) : [...list, bike];
     });
+    setChangedAt((c) => ({ ...c, [bike.id]: Date.now() }));
+    setNow(Date.now());
     setEditing(null);
-    flash("Зачувано ✓");
-    router.refresh(); // refresh public pages' data cache
+    showToast("success", "Зачувано ✓", 4000);
+    router.refresh(); // re-sync server data (also revalidates the public site)
   }
 
   async function doDelete() {
     if (!confirmDelete) return;
+    const target = confirmDelete;
     setDeleting(true);
+    showToast("loading", "Се брише…");
     try {
-      const res = await fetch(`/api/admin/bikes/${confirmDelete.id}`, { method: "DELETE" });
+      const res = await fetch(`/api/admin/bikes/${target.id}`, { method: "DELETE" });
       if (res.ok) {
-        setBikes((list) => list.filter((b) => b.id !== confirmDelete.id));
-        flash("Избришано ✓");
+        setBikes((list) => list.filter((b) => b.id !== target.id));
+        setChangedAt((c) => {
+          const n = { ...c };
+          delete n[target.id];
+          return n;
+        });
+        showToast("success", "Избришано ✓", 3500);
         router.refresh();
       } else {
         const d = await res.json().catch(() => ({}));
-        flash(d.error || "Бришењето не успеа.");
+        showToast("error", d.error || "Бришењето не успеа.", 5000);
       }
     } catch {
-      flash("Грешка во врската.");
+      showToast("error", "Грешка во врската.", 5000);
     } finally {
       setDeleting(false);
       setConfirmDelete(null);
@@ -74,6 +120,31 @@ export default function AdminDashboard({
 
   return (
     <div className="mx-auto max-w-5xl">
+      {/* Toast (top-right, dismissible) */}
+      {toast && (
+        <div
+          className={`fixed right-4 top-24 z-[140] flex items-center gap-3 rounded-xl border px-4 py-3 shadow-[0_12px_30px_rgba(0,0,0,0.45)] ${
+            toast.kind === "error"
+              ? "border-red/40 bg-surface text-red-light"
+              : toast.kind === "success"
+              ? "border-blue/40 bg-surface text-blue-light"
+              : "border-line bg-surface text-ink"
+          }`}
+        >
+          {toast.kind === "loading" && <Loader2 size={18} className="animate-spin" />}
+          {toast.kind === "success" && <Check size={18} />}
+          {toast.kind === "error" && <X size={18} />}
+          <span className="font-body text-sm">{toast.text}</span>
+          <button
+            onClick={() => setToast(null)}
+            className="ml-1 text-mute transition-colors hover:text-ink"
+            aria-label="Затвори"
+          >
+            <X size={16} />
+          </button>
+        </div>
+      )}
+
       {/* Header */}
       <div className="mb-6 flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -93,11 +164,6 @@ export default function AdminDashboard({
         </div>
       </div>
 
-      {notice && (
-        <div className="mb-4 rounded-xl border border-blue/40 bg-blue/10 px-4 py-2.5 font-body text-sm text-blue-light">
-          {notice}
-        </div>
-      )}
       {loadError && (
         <div className="mb-4 rounded-xl border border-red/40 bg-red/10 px-4 py-2.5 font-body text-sm text-red-light">
           {loadError}
@@ -106,13 +172,15 @@ export default function AdminDashboard({
 
       {/* Bike list */}
       <div className="space-y-3">
-        {bikes.map((bike) => (
+        {ordered.map((bike) => (
           <BikeRow
             key={bike.id}
             bike={bike}
+            changed={changedAt[bike.id] != null ? changedLabel(changedAt[bike.id], now) : undefined}
             onEdit={() => setEditing(bike)}
             onDelete={() => setConfirmDelete(bike)}
-            onQuickSaved={onSaved}
+            onSaved={onSaved}
+            onSaving={() => showToast("loading", "Се зачувува…")}
           />
         ))}
         {!bikes.length && !loadError && (
@@ -128,6 +196,7 @@ export default function AdminDashboard({
           initial={editing === "new" ? undefined : editing}
           onClose={() => setEditing(null)}
           onSaved={onSaved}
+          onSaving={() => showToast("loading", "Се зачувува…")}
         />
       )}
 
@@ -167,14 +236,18 @@ export default function AdminDashboard({
 /* ── One bike row with inline quick price edit ── */
 function BikeRow({
   bike,
+  changed,
   onEdit,
   onDelete,
-  onQuickSaved,
+  onSaved,
+  onSaving,
 }: {
   bike: AdminBike;
+  changed?: string;
   onEdit: () => void;
   onDelete: () => void;
-  onQuickSaved: (b: AdminBike) => void;
+  onSaved: (b: AdminBike) => void;
+  onSaving: () => void;
 }) {
   const [editingPrice, setEditingPrice] = useState(false);
   const [prices, setPrices] = useState<string[]>(
@@ -184,6 +257,7 @@ function BikeRow({
 
   async function savePrices() {
     setSaving(true);
+    onSaving();
     const variants = bike.variants.map((v, i) => ({
       cc: v.cc,
       price: prices[i] === "" ? undefined : Number(prices[i]),
@@ -196,7 +270,7 @@ function BikeRow({
       });
       const data = await res.json().catch(() => ({}));
       if (res.ok && data.bike) {
-        onQuickSaved(data.bike);
+        onSaved(data.bike);
         setEditingPrice(false);
       }
     } finally {
@@ -205,7 +279,11 @@ function BikeRow({
   }
 
   return (
-    <div className="flex items-center gap-4 rounded-2xl border border-line bg-surface p-3 pr-4">
+    <div
+      className={`flex items-center gap-4 rounded-2xl border bg-surface p-3 pr-4 transition-colors ${
+        changed ? "border-blue/50" : "border-line"
+      }`}
+    >
       {/* Thumb */}
       <div className="h-16 w-20 shrink-0 overflow-hidden rounded-xl bg-bg">
         {bike.images[0] ? (
@@ -220,11 +298,16 @@ function BikeRow({
 
       {/* Info */}
       <div className="min-w-0 flex-1">
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <h3 className="truncate font-heading text-base font-bold text-ink">{bike.name}</h3>
           {bike.isNew && (
             <span className="rounded bg-red/15 px-1.5 py-0.5 font-heading text-[9px] font-bold text-red-light">
               НОВО
+            </span>
+          )}
+          {changed && (
+            <span className="rounded bg-blue/15 px-1.5 py-0.5 font-body text-[10px] font-medium text-blue-light">
+              {changed}
             </span>
           )}
         </div>

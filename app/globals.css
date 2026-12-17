@@ -79,6 +79,17 @@ h1, h2, h3, h4, h5, h6 {
 ::selection { background: #E2231A; color: #fff; }
 ::-moz-selection { background: #E2231A; color: #fff; }
 
+/* Tailwind v4 removes the default button cursor — restore it for anything
+   clickable so hovering a button shows the hand pointer. */
+button:not(:disabled),
+[role="button"]:not([aria-disabled="true"]),
+summary,
+select,
+label:has(> input[type="file"]) {
+  cursor: pointer;
+}
+button:disabled { cursor: not-allowed; }
+
 /* Scrollbar */
 ::-webkit-scrollbar { width: 10px; }
 ::-webkit-scrollbar-track { background: #0D111A; }
