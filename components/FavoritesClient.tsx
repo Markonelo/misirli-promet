@@ -1,13 +1,13 @@
 "use client";
 import Link from "next/link";
 import { Bookmark, ArrowRight } from "lucide-react";
-import { motorcycles } from "@/data/motorcycles";
+import { type Motorcycle } from "@/data/motorcycles";
 import { cars } from "@/data/cars";
 import { useFavorites } from "./FavoritesContext";
 import MotoCard from "./MotoCard";
 import CarCard from "./CarCard";
 
-export default function FavoritesClient() {
+export default function FavoritesClient({ motorcycles }: { motorcycles: Motorcycle[] }) {
   const { ids, ready } = useFavorites();
 
   // Motorcycles are saved by bare slug; cars are saved as `car-<slug>`.

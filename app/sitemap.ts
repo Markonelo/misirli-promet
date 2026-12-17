@@ -1,11 +1,14 @@
 import type { MetadataRoute } from "next";
-import { motorcycles } from "@/data/motorcycles";
 import { cars } from "@/data/cars";
+import { getMotorcycles } from "@/lib/motos";
 import { SITE } from "@/lib/site";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export const dynamic = "force-dynamic";
+
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const base = SITE.url;
   const now = new Date();
+  const motorcycles = await getMotorcycles();
 
   const staticRoutes = ["", "/motocikli", "/avtomobili", "/za-nas", "/kontakt"].map((path) => ({
     url: `${base}${path}`,

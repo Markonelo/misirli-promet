@@ -2,25 +2,20 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
-import {
-  getMotorcycle,
-  motorcycles,
-  relatedMotorcycles,
-  variantBadge,
-} from "@/data/motorcycles";
+import { relatedFrom, variantBadge } from "@/data/motorcycles";
+import { getMotorcycles, getMotorcycleBySlug } from "@/lib/motos";
 import MotoDetailClient from "@/components/MotoDetailClient";
 import MotoCard from "@/components/MotoCard";
+
+// Read live from the database on every request so admin edits appear at once.
+export const dynamic = "force-dynamic";
 
 // Next.js 16: route params arrive as a Promise and must be awaited.
 type Params = { params: Promise<{ slug: string }> };
 
-export function generateStaticParams() {
-  return motorcycles.map((m) => ({ slug: m.slug }));
-}
-
 export async function generateMetadata({ params }: Params): Promise<Metadata> {
   const { slug } = await params;
-  const moto = getMotorcycle(slug);
+  const moto = await getMotorcycleBySlug(slug);
   if (!moto) return { title: "Мотоциклот не е пронајден" };
   return {
     title: `${moto.name} (${variantBadge(moto)})`,
@@ -30,10 +25,11 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
 
 export default async function MotoDetailPage({ params }: Params) {
   const { slug } = await params;
-  const moto = getMotorcycle(slug);
+  const all = await getMotorcycles();
+  const moto = all.find((m) => m.slug === slug);
   if (!moto) notFound();
 
-  const related = relatedMotorcycles(moto);
+  const related = relatedFrom(all, moto);
 
   return (
     <>

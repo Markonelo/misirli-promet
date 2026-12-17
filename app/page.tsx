@@ -4,14 +4,18 @@ import WhatWeOffer from "@/components/WhatWeOffer";
 import SearchedMotos from "@/components/SearchedMotos";
 import FindYourBike from "@/components/FindYourBike";
 import ContactStrip from "@/components/ContactStrip";
+import { getMotorcycles } from "@/lib/motos";
 
-export default function HomePage() {
+export const dynamic = "force-dynamic";
+
+export default async function HomePage() {
+  const motorcycles = await getMotorcycles();
   return (
     <>
-      <Hero />
+      <Hero motorcycles={motorcycles} />
       <BrandsMarquee />
       <WhatWeOffer />
-      <SearchedMotos />
+      <SearchedMotos motorcycles={motorcycles} />
       <FindYourBike />
       <ContactStrip />
     </>

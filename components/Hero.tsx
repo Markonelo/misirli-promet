@@ -4,26 +4,24 @@ import { useRouter } from "next/navigation";
 import { motion } from "framer-motion";
 import { ChevronDown, Search } from "lucide-react";
 import { SITE } from "@/lib/site";
-import { motorcycles, motoBrand, BRANDS } from "@/data/motorcycles";
+import { motoBrand, brandsFrom, type Motorcycle } from "@/data/motorcycles";
 import FallbackImage from "./FallbackImage";
 
 const ALL_BRANDS = "Сите брендови";
 const ALL_MODELS = "Сите модели";
 
-// Segmented filters. Options are generic placeholders for now — selecting one
-// just updates the pill label; "Барај" opens the full catalogue.
-// The "Модел" options are computed at render time so they only list bikes of the
-// chosen brand (otherwise the list is 27+ long and runs off the screen).
-// TODO(client): wire selections to real catalogue filtering.
-const FILTERS: { key: string; label: string; options: string[] }[] = [
-  { key: "brand", label: "Бренд", options: [ALL_BRANDS, ...BRANDS] },
-  { key: "model", label: "Модел", options: [] },
-  { key: "price", label: "Цена", options: ["Сите цени", "до 2.000 €", "2.000 – 4.000 €", "над 4.000 €"] },
-];
-
-export default function Hero() {
+export default function Hero({ motorcycles }: { motorcycles: Motorcycle[] }) {
   const router = useRouter();
   const go = () => router.push("/motocikli");
+
+  // Segmented filters. The brand list comes from the live catalogue; the
+  // "Модел" options are computed at render time so they only list bikes of the
+  // chosen brand (otherwise the list runs off the screen).
+  const FILTERS: { key: string; label: string; options: string[] }[] = [
+    { key: "brand", label: "Бренд", options: [ALL_BRANDS, ...brandsFrom(motorcycles)] },
+    { key: "model", label: "Модел", options: [] },
+    { key: "price", label: "Цена", options: ["Сите цени", "до 2.000 €", "2.000 – 4.000 €", "над 4.000 €"] },
+  ];
 
   const [openKey, setOpenKey] = useState<string | null>(null);
   const [selected, setSelected] = useState<Record<string, string>>({});

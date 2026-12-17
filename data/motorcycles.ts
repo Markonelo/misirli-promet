@@ -963,7 +963,25 @@ export function fromPrice(m: Motorcycle): number | undefined {
 }
 
 export function relatedMotorcycles(m: Motorcycle, count = 3): Motorcycle[] {
-  return motorcycles
+  return relatedFrom(motorcycles, m, count);
+}
+
+// ── List-based helpers (operate on a passed-in list, e.g. from the database) ──
+
+/** Distinct brands present in a given list, in a sensible display order. */
+export function brandsFrom(list: Motorcycle[]): string[] {
+  const seen = Array.from(new Set(list.map(motoBrand)));
+  const order = ["Hamachi", "Suzuki", "SYM", "Zontes", "Q", "SFA"];
+  return seen.sort(
+    (a, b) =>
+      (order.indexOf(a) === -1 ? 99 : order.indexOf(a)) -
+      (order.indexOf(b) === -1 ? 99 : order.indexOf(b))
+  );
+}
+
+/** Related models from a given list (same category first). */
+export function relatedFrom(list: Motorcycle[], m: Motorcycle, count = 3): Motorcycle[] {
+  return list
     .filter((x) => x.slug !== m.slug)
     .sort((a, b) => (a.category === m.category ? -1 : 0) - (b.category === m.category ? -1 : 0))
     .slice(0, count);

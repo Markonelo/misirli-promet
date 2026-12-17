@@ -2,7 +2,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, ArrowLeft } from "lucide-react";
-import { motorcycles, CATEGORY_LABELS, type MotoCategory } from "@/data/motorcycles";
+import { CATEGORY_LABELS, type MotoCategory, type Motorcycle } from "@/data/motorcycles";
 import MotoCard from "./MotoCard";
 
 type Tab = "all" | MotoCategory;
@@ -16,7 +16,7 @@ const TABS: { id: Tab; label: string }[] = [
   { id: "atv", label: CATEGORY_LABELS.atv },
 ];
 
-export default function SearchedMotos() {
+export default function SearchedMotos({ motorcycles }: { motorcycles: Motorcycle[] }) {
   const [tab, setTab] = useState<Tab>("all");
   const rowRef = useRef<HTMLDivElement>(null);
 

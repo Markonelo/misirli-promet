@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import PageHero from "@/components/PageHero";
 import FavoritesClient from "@/components/FavoritesClient";
+import { getMotorcycles } from "@/lib/motos";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Омилени возила",
@@ -9,7 +12,8 @@ export const metadata: Metadata = {
   robots: { index: false, follow: true },
 };
 
-export default function OmileniPage() {
+export default async function OmileniPage() {
+  const motorcycles = await getMotorcycles();
   return (
     <>
       <PageHero
@@ -17,7 +21,7 @@ export default function OmileniPage() {
         title="Омилени"
         subtitle="Возилата што ги зачува на едно место — спореди и одлучи без брзање."
       />
-      <FavoritesClient />
+      <FavoritesClient motorcycles={motorcycles} />
     </>
   );
 }

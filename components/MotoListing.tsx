@@ -4,12 +4,12 @@ import { useSearchParams } from "next/navigation";
 import { motion, AnimatePresence } from "framer-motion";
 import { SlidersHorizontal, Search, ChevronDown, X } from "lucide-react";
 import {
-  motorcycles,
   CATEGORY_LABELS,
   fromPrice,
   motoBrand,
-  BRANDS,
+  brandsFrom,
   type MotoCategory,
+  type Motorcycle,
 } from "@/data/motorcycles";
 import MotoCard from "./MotoCard";
 
@@ -31,16 +31,6 @@ const CATS: { key: CatFilter; label: string }[] = [
   { key: "atv", label: CATEGORY_LABELS.atv },
 ];
 
-// Distinct engine sizes pulled straight from the catalogue.
-const CCS = Array.from(
-  new Set(motorcycles.flatMap((m) => m.variants.map((v) => v.cc)))
-).sort((a, b) => a - b);
-
-// Distinct model years, newest first.
-const YEARS = Array.from(new Set(motorcycles.map((m) => m.year))).sort(
-  (a, b) => b - a
-);
-
 const PRICES: { key: PriceFilter; label: string }[] = [
   { key: "all", label: "Сите цени" },
   { key: "lt2000", label: "до 2.000 €" },
@@ -49,18 +39,6 @@ const PRICES: { key: PriceFilter; label: string }[] = [
 ];
 
 const CAT_OPTS: Option[] = CATS.map((c) => ({ value: c.key, label: c.label }));
-const BRAND_OPTS: Option[] = [
-  { value: "all", label: "Сите брендови" },
-  ...BRANDS.map((b) => ({ value: b, label: b })),
-];
-const CC_OPTS: Option[] = [
-  { value: "all", label: "Сите" },
-  ...CCS.map((c) => ({ value: String(c), label: `${c}cc` })),
-];
-const YEAR_OPTS: Option[] = [
-  { value: "all", label: "Сите години" },
-  ...YEARS.map((y) => ({ value: String(y), label: String(y) })),
-];
 const PRICE_OPTS: Option[] = PRICES.map((p) => ({ value: p.key, label: p.label }));
 const SORT_OPTS: Option[] = [
   { value: "featured", label: "Препорачани" },
@@ -131,8 +109,28 @@ function Dropdown({
   );
 }
 
-export default function MotoListing() {
+export default function MotoListing({ motorcycles }: { motorcycles: Motorcycle[] }) {
   const params = useSearchParams();
+
+  // Filter options derived from the live catalogue.
+  const BRAND_OPTS: Option[] = useMemo(
+    () => [
+      { value: "all", label: "Сите брендови" },
+      ...brandsFrom(motorcycles).map((b) => ({ value: b, label: b })),
+    ],
+    [motorcycles]
+  );
+  const CC_OPTS: Option[] = useMemo(() => {
+    const ccs = Array.from(
+      new Set(motorcycles.flatMap((m) => m.variants.map((v) => v.cc)))
+    ).sort((a, b) => a - b);
+    return [{ value: "all", label: "Сите" }, ...ccs.map((c) => ({ value: String(c), label: `${c}cc` }))];
+  }, [motorcycles]);
+  const YEAR_OPTS: Option[] = useMemo(() => {
+    const years = Array.from(new Set(motorcycles.map((m) => m.year))).sort((a, b) => b - a);
+    return [{ value: "all", label: "Сите години" }, ...years.map((y) => ({ value: String(y), label: String(y) }))];
+  }, [motorcycles]);
+
   const [query, setQuery] = useState("");
   const [cat, setCat] = useState<CatFilter>("all");
   const [brand, setBrand] = useState<BrandFilter>("all");
@@ -187,7 +185,7 @@ export default function MotoListing() {
       r = r.sort((a, b) => Number(b.featured ?? false) - Number(a.featured ?? false));
     }
     return r;
-  }, [cat, brand, cc, year, price, query, sort]);
+  }, [motorcycles, cat, brand, cc, year, price, query, sort]);
 
   const isFiltered =
     query !== "" ||
