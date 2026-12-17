@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { isAdmin } from "@/lib/auth";
+import { sameOrigin } from "@/lib/security";
 import { updateBike, archiveBike, type BikeInput } from "@/lib/motos-admin";
 import { CATEGORY_LABELS } from "@/data/motorcycles";
 
@@ -40,6 +41,9 @@ function sanitizePatch(body: Record<string, unknown>): Partial<BikeInput> {
 }
 
 export async function PATCH(req: Request, { params }: Params) {
+  if (!sameOrigin(req)) {
+    return NextResponse.json({ error: "Неважечко барање." }, { status: 403 });
+  }
   if (!(await isAdmin())) {
     return NextResponse.json({ error: "Не сте најавени." }, { status: 401 });
   }
@@ -59,7 +63,10 @@ export async function PATCH(req: Request, { params }: Params) {
   }
 }
 
-export async function DELETE(_req: Request, { params }: Params) {
+export async function DELETE(req: Request, { params }: Params) {
+  if (!sameOrigin(req)) {
+    return NextResponse.json({ error: "Неважечко барање." }, { status: 403 });
+  }
   if (!(await isAdmin())) {
     return NextResponse.json({ error: "Не сте најавени." }, { status: 401 });
   }

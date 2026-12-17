@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { isAdmin } from "@/lib/auth";
-import { getAdminBikes } from "@/lib/motos-admin";
+import { getAdminBikes, getAdminLog } from "@/lib/motos-admin";
 import { supabaseConfigured } from "@/lib/supabase/admin";
 import LoginForm from "@/components/admin/LoginForm";
 import AdminDashboard from "@/components/admin/AdminDashboard";
@@ -24,9 +24,10 @@ export default async function MisKontrolaPage() {
   }
 
   let bikes = [] as Awaited<ReturnType<typeof getAdminBikes>>;
+  let log = [] as Awaited<ReturnType<typeof getAdminLog>>;
   let loadError = "";
   try {
-    bikes = await getAdminBikes();
+    [bikes, log] = await Promise.all([getAdminBikes(), getAdminLog()]);
   } catch (e) {
     console.error("[admin] load bikes failed:", e);
     loadError = "Не можам да ги вчитам возилата од базата.";
@@ -34,7 +35,7 @@ export default async function MisKontrolaPage() {
 
   return (
     <main className="min-h-[70vh] bg-bg px-4 pb-16 pt-28 md:px-8 md:pt-32">
-      <AdminDashboard initialBikes={bikes} loadError={loadError} />
+      <AdminDashboard initialBikes={bikes} initialLog={log} loadError={loadError} />
     </main>
   );
 }

@@ -22,3 +22,6 @@ export type AdminBike = {
 
 export type BikeInput = Omit<AdminBike, "id" | "slug" | "sortOrder"> &
   Partial<Pick<AdminBike, "sortOrder">>;
+
+export type LogAction = "create" | "update" | "delete";
+export type LogEntry = { id: string; action: LogAction; bikeName: string; at: string };

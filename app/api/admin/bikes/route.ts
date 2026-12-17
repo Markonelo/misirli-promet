@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { isAdmin } from "@/lib/auth";
+import { sameOrigin } from "@/lib/security";
 import { createBike, type BikeInput } from "@/lib/motos-admin";
 import { CATEGORY_LABELS } from "@/data/motorcycles";
 
@@ -43,6 +44,9 @@ function sanitize(body: Record<string, unknown>): BikeInput | null {
 }
 
 export async function POST(req: Request) {
+  if (!sameOrigin(req)) {
+    return NextResponse.json({ error: "Неважечко барање." }, { status: 403 });
+  }
   if (!(await isAdmin())) {
     return NextResponse.json({ error: "Не сте најавени." }, { status: 401 });
   }

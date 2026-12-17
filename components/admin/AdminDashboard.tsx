@@ -13,12 +13,30 @@ import {
   Loader2,
   Tag,
 } from "lucide-react";
+import { History, ChevronDown } from "lucide-react";
 import { CATEGORY_LABELS } from "@/data/motorcycles";
-import type { AdminBike } from "@/lib/admin-types";
+import type { AdminBike, LogEntry } from "@/lib/admin-types";
 import BikeForm from "./BikeForm";
 
 type ToastKind = "loading" | "success" | "error";
 type Toast = { kind: ToastKind; text: string };
+
+const LOG_LABEL: Record<LogEntry["action"], string> = {
+  create: "Додадено",
+  update: "Изменето",
+  delete: "Избришано",
+};
+
+function formatLogTime(iso: string): string {
+  const d = new Date(iso);
+  if (isNaN(d.getTime())) return "";
+  return d.toLocaleString("mk-MK", {
+    day: "2-digit",
+    month: "2-digit",
+    hour: "2-digit",
+    minute: "2-digit",
+  });
+}
 
 /** "изменето пред 5 сек" → "… 1 мин 10 сек" → "изменето неодамна" after 2 min. */
 function changedLabel(ts: number, now: number): string {
@@ -32,9 +50,11 @@ function changedLabel(ts: number, now: number): string {
 
 export default function AdminDashboard({
   initialBikes,
+  initialLog = [],
   loadError,
 }: {
   initialBikes: AdminBike[];
+  initialLog?: LogEntry[];
   loadError?: string;
 }) {
   const router = useRouter();
@@ -42,6 +62,7 @@ export default function AdminDashboard({
   const [editing, setEditing] = useState<AdminBike | "new" | null>(null);
   const [confirmDelete, setConfirmDelete] = useState<AdminBike | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [showLog, setShowLog] = useState(false);
 
   // Recently-changed tracking: id -> timestamp. Drives the "move to top" order
   // and the live "изменето пред X" labels.
@@ -189,6 +210,49 @@ export default function AdminDashboard({
           </p>
         )}
       </div>
+
+      {/* Change history */}
+      {initialLog.length > 0 && (
+        <div className="mt-8">
+          <button
+            onClick={() => setShowLog((s) => !s)}
+            className="flex items-center gap-2 font-heading text-sm font-bold text-mute transition-colors hover:text-ink"
+          >
+            <History size={16} />
+            Историја на промени ({initialLog.length})
+            <ChevronDown
+              size={16}
+              className={`transition-transform ${showLog ? "rotate-180" : ""}`}
+            />
+          </button>
+          {showLog && (
+            <ul className="mt-3 space-y-1.5">
+              {initialLog.map((e) => (
+                <li
+                  key={e.id}
+                  className="flex items-center justify-between gap-3 rounded-lg border border-line bg-surface px-3 py-2 font-body text-sm"
+                >
+                  <span className="min-w-0 truncate">
+                    <span
+                      className={`font-heading text-xs font-bold ${
+                        e.action === "delete"
+                          ? "text-red-light"
+                          : e.action === "create"
+                          ? "text-blue-light"
+                          : "text-ink-soft"
+                      }`}
+                    >
+                      {LOG_LABEL[e.action]}
+                    </span>
+                    <span className="text-ink-soft"> · {e.bikeName || "—"}</span>
+                  </span>
+                  <span className="shrink-0 text-xs text-mute">{formatLogTime(e.at)}</span>
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
+      )}
 
       {/* Add / Edit modal */}
       {editing && (

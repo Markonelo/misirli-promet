@@ -9,6 +9,11 @@ const SECRET = new TextEncoder().encode(
 );
 const MAX_AGE = 60 * 60 * 24 * 7; // 7 days
 
+// Bump this to instantly invalidate EVERY existing login (e.g. if the password
+// leaks) — old cookies carry the old version and stop being accepted. Changing
+// it + redeploying logs everyone out. (Rotating SESSION_SECRET does the same.)
+const TOKEN_VERSION = 1;
+
 // The bcrypt hash is stored base64-encoded (ADMIN_PASSWORD_HASH_B64) because a
 // raw bcrypt hash contains "$" signs, which Next's .env loader would try to
 // expand as variables and mangle. Base64 has no "$", so it loads identically
@@ -39,7 +44,7 @@ export async function verifyPassword(pw: string): Promise<boolean> {
 
 /** Issue a signed session cookie. */
 export async function createSession(): Promise<void> {
-  const token = await new SignJWT({ admin: true })
+  const token = await new SignJWT({ admin: true, v: TOKEN_VERSION })
     .setProtectedHeader({ alg: "HS256" })
     .setIssuedAt()
     .setExpirationTime("7d")
@@ -66,7 +71,7 @@ export async function isAdmin(): Promise<boolean> {
   if (!token) return false;
   try {
     const { payload } = await jwtVerify(token, SECRET);
-    return payload.admin === true;
+    return payload.admin === true && payload.v === TOKEN_VERSION;
   } catch {
     return false;
   }

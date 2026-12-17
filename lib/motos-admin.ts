@@ -1,9 +1,9 @@
 import "server-only";
 import { supabaseAdmin } from "./supabase/admin";
 import type { Variant, MotoColor, MotoCategory } from "@/data/motorcycles";
-import type { AdminBike, BikeInput } from "./admin-types";
+import type { AdminBike, BikeInput, LogAction, LogEntry } from "./admin-types";
 
-export type { AdminBike, BikeInput };
+export type { AdminBike, BikeInput, LogAction, LogEntry };
 
 function rowToAdminBike(r: Record<string, unknown>): AdminBike {
   return {
@@ -94,7 +94,9 @@ export async function createBike(input: BikeInput): Promise<AdminBike> {
     .select("*")
     .single();
   if (error) throw error;
-  return rowToAdminBike(data);
+  const bike = rowToAdminBike(data);
+  await logAction("create", bike.slug, bike.name);
+  return bike;
 }
 
 export async function updateBike(
@@ -108,14 +110,55 @@ export async function updateBike(
     .select("*")
     .single();
   if (error) throw error;
-  return rowToAdminBike(data);
+  const bike = rowToAdminBike(data);
+  await logAction("update", bike.slug, bike.name);
+  return bike;
 }
 
 /** Soft delete — keeps the row so it is recoverable from Supabase. */
 export async function archiveBike(id: string): Promise<void> {
+  const { data: existing } = await db()
+    .from("motorcycles")
+    .select("slug, name")
+    .eq("id", id)
+    .maybeSingle();
   const { error } = await db()
     .from("motorcycles")
     .update({ archived: true })
     .eq("id", id);
   if (error) throw error;
+  await logAction("delete", existing?.slug ?? "", existing?.name ?? "");
+}
+
+/* ── Change history (admin_log) ──────────────────────────────────────────── */
+
+/** Append an entry to the change log. Never throws — logging must not break
+ *  the edit it is recording (e.g. if the table hasn't been created yet). */
+async function logAction(action: LogAction, slug: string, name: string): Promise<void> {
+  if (!supabaseAdmin) return;
+  try {
+    await supabaseAdmin.from("admin_log").insert({ action, bike_slug: slug, bike_name: name });
+  } catch {
+    /* ignore */
+  }
+}
+
+/** Most recent changes, newest first. Returns [] if the log isn't set up. */
+export async function getAdminLog(limit = 25): Promise<LogEntry[]> {
+  if (!supabaseAdmin) return [];
+  try {
+    const { data } = await supabaseAdmin
+      .from("admin_log")
+      .select("*")
+      .order("at", { ascending: false })
+      .limit(limit);
+    return (data ?? []).map((r: Record<string, unknown>) => ({
+      id: String(r.id),
+      action: r.action as LogAction,
+      bikeName: String(r.bike_name ?? ""),
+      at: String(r.at),
+    }));
+  } catch {
+    return [];
+  }
 }
