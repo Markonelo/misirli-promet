@@ -1,8 +1,41 @@
 "use client";
-import { useState } from "react";
+import { useState, useRef, useEffect } from "react";
 import { X, Plus, Trash2, Loader2, Upload, GripVertical } from "lucide-react";
 import { CATEGORY_LABELS, type MotoCategory } from "@/data/motorcycles";
 import type { AdminBike } from "@/lib/admin-types";
+
+/** Textarea that grows to fit its content — no inner scrollbar, so the wheel
+ *  always scrolls the form, never a tiny nested box. */
+function AutoTextarea({
+  value,
+  onChange,
+  className = "",
+  placeholder,
+}: {
+  value: string;
+  onChange: (e: React.ChangeEvent<HTMLTextAreaElement>) => void;
+  className?: string;
+  placeholder?: string;
+}) {
+  const ref = useRef<HTMLTextAreaElement>(null);
+  useEffect(() => {
+    const el = ref.current;
+    if (el) {
+      el.style.height = "auto";
+      el.style.height = `${el.scrollHeight}px`;
+    }
+  }, [value]);
+  return (
+    <textarea
+      ref={ref}
+      value={value}
+      onChange={onChange}
+      placeholder={placeholder}
+      rows={3}
+      className={`resize-none overflow-hidden ${className}`}
+    />
+  );
+}
 
 const CATEGORY_ENTRIES = Object.entries(CATEGORY_LABELS) as [MotoCategory, string][];
 
@@ -270,8 +303,8 @@ export default function BikeForm({
           {/* Description */}
           <div>
             <label className={labelCls}>Целосен опис</label>
-            <textarea
-              className={`${fieldCls} min-h-[90px] resize-y`}
+            <AutoTextarea
+              className={`${fieldCls} min-h-[90px]`}
               value={description}
               onChange={(e) => setDescription(e.target.value)}
             />
@@ -280,8 +313,8 @@ export default function BikeForm({
           {/* Features */}
           <div>
             <label className={labelCls}>Спецификации (една по ред)</label>
-            <textarea
-              className={`${fieldCls} min-h-[90px] resize-y`}
+            <AutoTextarea
+              className={`${fieldCls} min-h-[90px]`}
               value={features}
               onChange={(e) => setFeatures(e.target.value)}
               placeholder={"4-тактен мотор\nABS кочници\nLED светла"}
